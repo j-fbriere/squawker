@@ -260,15 +260,30 @@ class Twitter {
     'responsive_web_grok_analysis_button_from_backend': 'false'
   };
 
+  static const Map<String, bool> profileFeatures = {
+    "creator_subscriptions_tweet_preview_api_enabled": true,
+    "hidden_profile_subscriptions_enabled": true,
+    "highlights_tweets_tab_ui_enabled": true,
+    "profile_label_improvements_pcf_label_in_post_enabled": true,
+    "responsive_web_graphql_timeline_navigation_enabled": true,
+    "responsive_web_profile_redirect_enabled": true,
+    "responsive_web_twitter_article_notes_tab_enabled": true,
+    "rweb_tipjar_consumption_enabled": false,
+    "subscriptions_feature_can_gift_premium": false,
+    "subscriptions_verification_info_is_identity_verified_enabled": true,
+    "subscriptions_verification_info_verified_since_enabled": true,
+    "verified_phone_label_enabled": false,
+  };
+
   static Future<Profile> getProfileById(String id) async {
-    var uri = Uri.https('api.x.com', '/graphql/Lxg1V9AiIzzXEiP2c8dRnw/UserByRestId', {
+    var uri = Uri.https('twitter.com', '/i/api/graphql/Qs44y3K0SXxItjNi6mUFQA/UserByRestId', {
       'variables': jsonEncode({
         'userId': id,
         'withHighlightedLabel': true,
         'withSafetyModeUserFields': true,
         'withSuperFollowsUserFields': true
       }),
-      'features': jsonEncode(defaultFeatures)
+      'features': jsonEncode(profileFeatures)
     });
 
     return _getProfile(uri);
@@ -278,14 +293,13 @@ class Twitter {
     if (screenName.startsWith('@')) {
       screenName = screenName.substring(1);
     }
-    var uri = Uri.https('x.com', '/i/api/graphql/oUZZZ8Oddwxs8Cd3iW3UEA/UserByScreenName', {
+    var uri = Uri.https('x.com', '/i/api/graphql/AMIBMjtxEEATh4z8V9GtRg/UserByScreenName', {
       'variables': jsonEncode({
         'screen_name': screenName,
-        'withHighlightedLabel': true,
-        'withSafetyModeUserFields': true,
-        'withSuperFollowsUserFields': true
+        'withGrokTranslatedBio': true
       }),
-      'features': jsonEncode(defaultFeatures)
+      'features': jsonEncode(profileFeatures),
+      'fieldToggles': jsonEncode({"withPayments": false, "withAuxiliaryUserLabels": true})
     });
 
     return _getProfile(uri, allowAuthenticated: true);

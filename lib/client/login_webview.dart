@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:squawker/client/client.dart';
 import 'package:squawker/constants.dart';
 import 'package:squawker/client/client_account.dart';
 import 'package:squawker/database/entities.dart';
 import 'package:squawker/database/repository.dart';
+import 'package:squawker/profile/profile_model.dart';
 import 'package:squawker/utils/notifiers.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -21,8 +23,11 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
   InAppWebViewController? _webViewController;
   final CookieManager _cookieManager = CookieManager.instance();
 
+  final RegExp _twidUserIdRegex = RegExp(r'u=(\d+)');
+
   String? _screenName;
   String? _csrfToken;
+  String? _userId;
   Map<String, String>? _authHeader;
   bool _allCookiesDeleted = false;
 
@@ -59,12 +64,10 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
                 source: "document.documentElement.outerHTML.match(/\"screen_name\":\"([^\"]+)\"/)?.[1] ?? '';"
               );
 
-              if (screen_name?.isEmpty ?? true) {
-                print("***** TwitterLoginWebview onLoadStop Found no screen_name");
-                return;
+              if (screen_name?.isNotEmpty ?? false) {
+                _screenName = screen_name!.replaceAll('"', '');
+                print('***** TwitterLoginWebview onLoadStop  found screen_name= $_screenName');
               }
-              _screenName = screen_name!.replaceAll('"', '');
-              print('***** TwitterLoginWebview onLoadStop  found screen_name= $_screenName');
             }
             if (_csrfToken?.isEmpty ?? true) {
               List<Cookie> cookies = await _cookieManager.getCookies(url: url);
@@ -73,7 +76,17 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
                 if (cookie.name == 'ct0') {
                   _csrfToken = cookie.value;
                   print("***** TwitterLoginWebview onLoadStop Found CSRF Token (ct0): $_csrfToken");
-                  break;
+                }
+                else if (cookie.name == 'twid') {
+                  String twid = cookie.value;
+                  try {
+                    _userId = _twidUserIdRegex.firstMatch(Uri.decodeComponent(twid))?.group(1);
+                    if (_userId?.isNotEmpty ?? false) print("***** TwitterLoginWebview onLoadStop Found userId: $_userId");
+                  }
+                  catch (err) {
+                    print('***** TwitterLoginWebview onLoadStop ERROR getting userId');
+                    print(err);
+                  }
                 }
               }
               if (_csrfToken != null) {
@@ -90,6 +103,17 @@ class _TwitterLoginWebviewState extends State<TwitterLoginWebview> {
                   "authorization": bearerToken,
                   "x-csrf-token": _csrfToken!,
                 };
+
+                if ((_userId?.isNotEmpty ?? false) && (_screenName?.isEmpty ?? true)) {
+                  try {
+                    Profile prof = await Twitter.getProfileById(_userId!);
+                    _screenName = prof.user.screenName;
+                  }
+                  catch (err) {
+                    print('***** TwitterLoginWebview onLoadStop ERROR getProfileById');
+                    print(err);
+                  }
+                }
               }
               else {
                 print("***** TwitterLoginWebview onLoadStop Found no CSRF Token (ct0)");
