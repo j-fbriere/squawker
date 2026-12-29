@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:squawker/group/group_model.dart';
 import 'package:squawker/locale_fallback/english.dart';
 import 'package:squawker/user.dart';

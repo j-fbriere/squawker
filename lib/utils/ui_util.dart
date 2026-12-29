@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Size calcTextSizeWithStyle(BuildContext context, String text, TextStyle style) {
   final TextPainter textPainter = TextPainter(

@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:async_button_builder/async_button_builder.dart';
 import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:extended_image/extended_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:squawker/constants.dart';
 import 'package:squawker/generated/l10n.dart';

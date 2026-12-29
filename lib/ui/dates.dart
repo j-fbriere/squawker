@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:squawker/locale_fallback/english.dart';
 import 'package:timeago/timeago.dart' as timeago;

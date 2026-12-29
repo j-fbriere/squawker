@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_cache/flutter_cache.dart' as cache;
 import 'package:squawker/client/app_http_client.dart';
 import 'package:squawker/utils/iterables.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:squawker/utils/data_service.dart';
 
 Future<dynamic> pushNamedRoute(BuildContext context, String routeName, Object? arguments) async {

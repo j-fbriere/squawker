@@ -50,7 +50,7 @@ dependencies:
   #  git:
   #    url: https://github.com/miguelpruivo/flutter_file_picker
   #    ref: chore/win32-6-migration-1980
-  flex_color_scheme: ^8.3.1
+  flex_color_scheme: ^9.0.0
   flutter_inappwebview: ^6.2.0-beta.3
   flutter_cache: ^0.1.0
   # flutter_colorpicker: ^1.0.3
@@ -97,7 +97,7 @@ dependencies:
   path: ^1.8.3
   path_provider: ^2.1.1
   permission_handler: ^12.0.1
-  pref: ^2.7.2
+  pref: ^3.0.0
   provider: ^6.1.1
   quiver: ^3.1.0
   receive_sharing_intent: ^1.9.0
@@ -132,9 +132,16 @@ dependencies:
   #webview_flutter: ^4.13.0
   #webview_cookie_manager_plus: ^2.0.17
 
+  material_ui: any
+
   flutter_localizations:
     sdk: flutter
 
+  crypto: any
+  html: any
+  cupertino_ui: any
+  sqflite_common_ffi: any
+  collection: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -143,7 +150,6 @@ dev_dependencies:
   flutter_lints: ^3.0.1
   flutter_oss_licenses: ^3.2.0
   intl_utils: ^2.8.7
-  sqflite_common_ffi: ^2.3.2+1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

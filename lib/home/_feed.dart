@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:squawker/group/_feed.dart';
 import 'package:squawker/group/group_screen.dart';
 import 'package:squawker/home/home_screen.dart';
