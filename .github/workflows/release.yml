@@ -50,7 +50,7 @@ jobs:
           flutter config --no-analytics
           flutter pub get
           flutter pub run flutter_oss_licenses:generate.dart
-          flutter pub run intl_utils:generate
+          dart pub run intl_utils:generate
 
           # Build our big boy APK, and move it into the release APKs folder
           flutter build apk --dart-define=app.flavor=github --release --no-tree-shake-icons --build-name=${{env.APPLICATION_VERSION}} --build-number=${{env.APPLICATION_BUILD_NUMBER}}

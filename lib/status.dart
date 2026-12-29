@@ -132,13 +132,13 @@ class _StatusScreenState extends State<_StatusScreen> {
                 child: TweetConversation(id: chain.id, tweets: chain.tweets, username: null, isPinned: chain.isPinned),
               );
             },
-            firstPageErrorIndicatorBuilder: (context) => FullPageErrorWidget(
+            firstPageErrorIndicatorBuilder: (context, error) => FullPageErrorWidget(
               error: (_pagingState.error as List)[0],
               stackTrace: (_pagingState.error as List)[1],
               prefix: L10n.of(context).unable_to_load_the_tweet,
               onRetry: () => _fetchNextPage,
             ),
-            newPageErrorIndicatorBuilder: (context) => FullPageErrorWidget(
+            newPageErrorIndicatorBuilder: (context, error) => FullPageErrorWidget(
               error: (_pagingState.error as List)[0],
               stackTrace: (_pagingState.error as List)[1],
               prefix: L10n.of(context).unable_to_load_the_next_page_of_replies,

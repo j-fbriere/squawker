@@ -44,7 +44,7 @@ jobs:
           flutter config --no-analytics
           flutter pub get
           flutter pub run flutter_oss_licenses:generate.dart
-          flutter pub run intl_utils:generate
+          dart pub run intl_utils:generate
 
           # Create a directory for our release APKs	
           mkdir -pv build/app/outputs/release

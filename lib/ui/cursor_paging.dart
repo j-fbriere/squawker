@@ -4,10 +4,10 @@ import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 class CursorPagingState<PageKeyType, ItemType, CursorType> implements PagingState<PageKeyType, ItemType> {
 
   @override
-  final List<List<ItemType>>? pages;
+  final List<List<ItemType>> pages;
 
   @override
-  final List<PageKeyType>? keys;
+  final List<PageKeyType> keys;
 
   @override
   final Object? error;
@@ -32,11 +32,11 @@ class CursorPagingState<PageKeyType, ItemType, CursorType> implements PagingStat
       'The length of pages and keys must be equal.',
     ),
     pages = switch (pages) {
-      null => null,
+      null => [],
       _ => List.unmodifiable(pages.map<List<ItemType>>(List.unmodifiable)),
     },
     keys = switch (keys) {
-      null => null,
+      null => [],
       _ => List.unmodifiable(keys),
     };
 
