@@ -299,6 +299,23 @@ class SubscriptionGroupFeedState extends State<SubscriptionGroupFeed> with Widge
     return result.expand((e) => e).toList();
   }
 
+  Future<List<TweetChain>> _listSequentialTweets(List<String> searchQueries) async {
+    BasePrefService prefs = PrefService.of(context);
+    List<Response> errorResponseLst = [];
+
+    RateFetchContext fetchContext = RateFetchContext(prefs.get(optionEnhancedFeeds) ? Twitter.graphqlSearchTimelineUriPath : Twitter.searchTweetsUriPath, searchQueries.length);
+    //await fetchContext.init();
+
+    List<List<TweetChain>> result = [];
+    for (String searchQuery in searchQueries) {
+      List<TweetChain> resLst = await _listSearchQueryTweets(fetchContext, searchQuery, errorResponseLst);
+      result.add(resLst);
+    }
+
+    _checkForRateLimitException(errorResponseLst);
+    return result.expand((e) => e).toList();
+  }
+
   /// Search for our next "page" of tweets.
   ///
   /// Here, each page is actually a set of mappings, where the ID of each set is the hash of all the user IDs in that
@@ -330,7 +347,7 @@ class SubscriptionGroupFeedState extends State<SubscriptionGroupFeed> with Widge
       List<List<String>> partSearchQueries = partition(widget.searchQueries, 5).toList();
       for (int i = 0; _errorResponse == null && i < partSearchQueries.length; i++) {
         List<String> searchQueries = partSearchQueries[i];
-        List<TweetChain> parallelThreads = await _listParallelTweets(searchQueries);
+        List<TweetChain> parallelThreads = await _listSequentialTweets(searchQueries);
         threads.addAll(parallelThreads);
       }
 

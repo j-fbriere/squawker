@@ -1,1 +1,2 @@
-* Fix the x-client-transaction-id error "Couldn´t read the page and sign module: Range Error..." (Thanks @Teskann).
+* Fix login via x.com where the home page does not contain screen_name (Thanks @Teskann).
+* Feed chunk requests are now executed in sequence instead of in parallel.

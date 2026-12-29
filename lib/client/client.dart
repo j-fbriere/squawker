@@ -95,7 +95,7 @@ class Twitter {
 
   static final FFCache _cache = FFCache();
 
-  static const graphqlSearchTimelineUriPath = '/graphql/nK1dw4oV3k4w5TdtcAdSww/SearchTimeline';
+  static const graphqlSearchTimelineUriPath = '/i/api/graphql/sWZ1gDRWJeyq091NSuyu8A/SearchTimeline';
   static const searchTweetsUriPath = '/1.1/search/tweets.json';
 
   static final Map<String, String> defaultParams = {
@@ -608,7 +608,7 @@ class Twitter {
       variables['cursor'] = cursor;
     }
 
-    var uri = Uri.https('api.x.com', graphqlSearchTimelineUriPath, {
+    var uri = Uri.https('x.com', graphqlSearchTimelineUriPath, {
       'variables': jsonEncode(variables),
       'features': jsonEncode(defaultFeatures)
     });
@@ -777,7 +777,7 @@ class Twitter {
       variables['cursor'] = cursor;
     }
 
-    var uri = Uri.https('api.x.com', graphqlSearchTimelineUriPath, {
+    var uri = Uri.https('x.com', graphqlSearchTimelineUriPath, {
       'variables': jsonEncode(variables),
       'features': jsonEncode(defaultFeatures)
     });
