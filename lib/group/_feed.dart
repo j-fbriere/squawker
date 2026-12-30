@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
@@ -193,6 +194,21 @@ class SubscriptionGroupFeedState extends State<SubscriptionGroupFeed> with Widge
         }
       }
 
+      // Due to a change in feed structure that the version 3.8.28 was not aware there might be tweets saved without user info, discard them.
+      for (int i = tweets.length - 1; i >= 0; i--) {
+        var tweetChain = tweets[i];
+        List<TweetWithCard> tweetLst = tweetChain.tweets.where((tweet) => tweet.user != null).toList();
+        if (tweetLst.length != tweetChain.tweets.length) {
+          if (tweetLst.isNotEmpty) {
+            TweetChain tc = TweetChain(id: tweetChain.id, tweets: tweetLst, isPinned: tweetChain.isPinned);
+            tweets[i] = tc;
+          }
+          else {
+            tweets.removeAt(i);
+          }
+        }
+      }
+
       // Use the latest chunk's top cursor to load any new tweets since the last time we checked
       var latestChunk = storedChunks.firstOrNull;
       if (latestChunk != null) {
@@ -309,6 +325,7 @@ class SubscriptionGroupFeedState extends State<SubscriptionGroupFeed> with Widge
     List<List<TweetChain>> result = [];
     for (String searchQuery in searchQueries) {
       List<TweetChain> resLst = await _listSearchQueryTweets(fetchContext, searchQuery, errorResponseLst);
+      await Future.delayed(Duration(milliseconds: (Random().nextInt(1000) + 1)));
       result.add(resLst);
     }
 
@@ -347,8 +364,8 @@ class SubscriptionGroupFeedState extends State<SubscriptionGroupFeed> with Widge
       List<List<String>> partSearchQueries = partition(widget.searchQueries, 5).toList();
       for (int i = 0; _errorResponse == null && i < partSearchQueries.length; i++) {
         List<String> searchQueries = partSearchQueries[i];
-        List<TweetChain> parallelThreads = await _listSequentialTweets(searchQueries);
-        threads.addAll(parallelThreads);
+        List<TweetChain> searchedThreads = await _listSequentialTweets(searchQueries);
+        threads.addAll(searchedThreads);
       }
 
       threads.sort((a, b) {

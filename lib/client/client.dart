@@ -1,12 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
-import 'dart:math' as m;
 
 import 'package:dart_twitter_api/src/utils/date_utils.dart';
 import 'package:dart_twitter_api/twitter_api.dart';
 import 'package:ffcache/ffcache.dart';
-import 'package:flutter/foundation.dart';
 import 'package:squawker/generated/l10n.dart';
 import 'package:squawker/profile/profile_model.dart';
 import 'package:squawker/user.dart';
@@ -14,7 +12,6 @@ import 'package:squawker/utils/cache.dart';
 import 'package:squawker/utils/iterables.dart';
 import 'package:squawker/utils/misc.dart';
 import 'package:squawker/client/client_account.dart';
-import 'package:squawker/client/client_x_regular_account.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 import 'package:quiver/iterables.dart';
@@ -273,6 +270,52 @@ class Twitter {
     "subscriptions_verification_info_is_identity_verified_enabled": true,
     "subscriptions_verification_info_verified_since_enabled": true,
     "verified_phone_label_enabled": false,
+  };
+
+  static const Map<String, bool> timelineFeatures = {
+    "articles_preview_enabled": true,
+    "c9s_tweet_anatomy_moderator_badge_enabled": true,
+    "communities_web_enable_tweet_community_results_fetch": true,
+    "content_disclosure_ai_generated_indicator_enabled": true,
+    "content_disclosure_indicator_enabled": true,
+    "creator_subscriptions_tweet_preview_api_enabled": true,
+    "freedom_of_speech_not_reach_fetch_enabled": true,
+    "graphql_is_translatable_rweb_tweet_is_translatable_enabled": true,
+    "longform_notetweets_consumption_enabled": true,
+    "longform_notetweets_inline_media_enabled": false,
+    "longform_notetweets_rich_text_read_enabled": true,
+    "post_ctas_fetch_enabled": true,
+    "premium_content_api_read_enabled": false,
+    "profile_label_improvements_pcf_label_in_post_enabled": true,
+    "responsive_web_edit_tweet_api_enabled": true,
+    "responsive_web_enhance_cards_enabled": false,
+    "responsive_web_graphql_timeline_navigation_enabled": true,
+    "responsive_web_grok_analysis_button_from_backend": true,
+    "responsive_web_grok_analyze_button_fetch_trends_enabled": false,
+    "responsive_web_grok_analyze_post_followups_enabled": true,
+    "responsive_web_grok_annotations_enabled": true,
+    "responsive_web_grok_community_note_auto_translation_is_enabled": true,
+    "responsive_web_grok_image_annotation_enabled": true,
+    "responsive_web_grok_imagine_annotation_enabled": true,
+    "responsive_web_grok_share_attachment_enabled": true,
+    "responsive_web_grok_show_grok_translated_post": true,
+    "responsive_web_jetfuel_frame": true,
+    "responsive_web_jetfuel_supplementary_frame_enabled": false,
+    "responsive_web_made_on_x_label_enabled": false,
+    "responsive_web_nested_quote_preview_enabled": true,
+    "responsive_web_profile_redirect_enabled": true,
+    "responsive_web_twitter_article_tweet_consumption_enabled": true,
+    "rweb_cashtags_composer_attachment_enabled": true,
+    "rweb_cashtags_enabled": true,
+    "rweb_conversational_replies_downvote_enabled": false,
+    "rweb_tipjar_consumption_enabled": false,
+    "rweb_sports_post_context_enabled": false,
+    "rweb_video_screen_enabled": false,
+    "standardized_nudges_misinfo": true,
+    "tweet_with_visibility_results_prefer_gql_limited_actions_policy_enabled": true,
+    "verified_phone_label_enabled": false,
+    "view_counts_everywhere_api_enabled": true,
+    "x_elections_post_context_enabled": true,
   };
 
   static Future<Profile> getProfileById(String id) async {
@@ -599,9 +642,11 @@ class Twitter {
       "rawQuery": query,
       "count": limit.toString(),
       "product": trending ? 'Top' : 'Latest',
+      "querySource": "typed_query",
       "withDownvotePerspective": false,
       "withReactionsMetadata": false,
-      "withReactionsPerspective": false
+      "withReactionsPerspective": false,
+      "withGrokTranslatedBio": trending,
     };
 
     if (cursor != null) {
@@ -610,7 +655,7 @@ class Twitter {
 
     var uri = Uri.https('x.com', graphqlSearchTimelineUriPath, {
       'variables': jsonEncode(variables),
-      'features': jsonEncode(defaultFeatures)
+      'features': jsonEncode(timelineFeatures)
     });
 
     var response = await (_twitterApi.client as _SquawkerTwitterClient).getWithRateFetchCtx(uri, fetchContext: fetchContext);
@@ -768,9 +813,11 @@ class Twitter {
       "rawQuery": query,
       "count": limit.toString(),
       "product": 'People',
+      "querySource": "typed_query",
       "withDownvotePerspective": false,
       "withReactionsMetadata": false,
-      "withReactionsPerspective": false
+      "withReactionsPerspective": false,
+      "withGrokTranslatedBio": true,
     };
 
     if (cursor != null) {
@@ -779,7 +826,7 @@ class Twitter {
 
     var uri = Uri.https('x.com', graphqlSearchTimelineUriPath, {
       'variables': jsonEncode(variables),
-      'features': jsonEncode(defaultFeatures)
+      'features': jsonEncode(timelineFeatures)
     });
 
     var response = await _twitterApi.client.get(uri);
@@ -1343,6 +1390,7 @@ class Twitter {
         globalTweets[elm['rest_id'] as String] = elm;
       }
     }
+    //print('*** _createTweetsGraphql allTweets.length=${allTweets.length}, filteredTweets.length=${filteredTweets.length}, globalTweets.length=${globalTweets.length}');
 
     // One tweet that can't be parsed must not take down the whole page
     var tweets = <TweetWithCard>[];
@@ -1494,9 +1542,7 @@ class TweetWithCard extends Tweet {
     //if (resCore?['core'] != null) print('*** TweetWithCard.fromGraphqlJson resCore[core].keys=[${resCore['core'].keys?.join(',')}]'); // TODO remove
     // Note 1: user.s name screen_name and created_at may be located in resCore['core']
     // Note 2: user.s image url may be located in resCore['avatar']['image_url']
-    var user = resCore?['legacy'] == null
-      ? null
-      : UserWithExtra.fromJson({...resCore['legacy'], ...(resCore['core'] ?? {}), 'id_str': resCore['rest_id'] ?? resCore['id'], 'ext_is_blue_verified': resCore['is_blue_verified'], 'avatar_image_url': resCore['avatar']?['image_url']});
+    var user = UserWithExtra.fromJson({...resCore['legacy'] ?? {}, ...(resCore['core'] ?? {}), 'id_str': resCore['rest_id'] ?? resCore['id'], 'ext_is_blue_verified': resCore['is_blue_verified'], 'avatar_image_url': resCore['avatar']?['image_url']});
 
     String? noteText;
     Entities? noteEntities;

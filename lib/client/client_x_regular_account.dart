@@ -1,6 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
-import 'package:flutter/foundation.dart';
+//import 'dart:developer' as developer;
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 import 'package:squawker/client/headers.dart';
@@ -22,22 +21,25 @@ class XRegularAccount {
       ...baseHeaders
     };
     /*
-    print('*** request headers:');
+    developer.log('*** request headers:');
     for (String k in h.keys) {
-      print('$k=${h[k]}');
+      developer.log('$k=${h[k]}');
     }
-    print('************');
+    developer.log('************');
     */
     var response = await http.get(uri, headers: h);
     /*
-    print('*** response headers:');
+    developer.log('*** response headers:');
     for (String k in response.headers.keys) {
-      print('$k=${response.headers[k]}');
+      developer.log('$k=${response.headers[k]}');
     }
-    print('************');
-    print('*** response body:');
-    debugPrint(response.body, wrapWidth: 4096);
-    print('************');
+    developer.log('************');
+    */
+    /*
+    developer.log('*** response body:');
+    //debugPrint(response.body);
+    developer.log(response.body);
+    developer.log('************');
     */
     return response;
   }

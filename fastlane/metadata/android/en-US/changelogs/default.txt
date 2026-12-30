@@ -1,2 +1,1 @@
-* Fix login via x.com where the home page does not contain screen_name (Thanks @Teskann).
-* Feed chunk requests are now executed in sequence instead of in parallel.
+* Fix the user info of tweets from feed not read due to change of feed structure.
