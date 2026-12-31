@@ -1,0 +1,1 @@
+* Fix feeds, profiles and trends failing to load with an error 404 (Thanks @Teskann).

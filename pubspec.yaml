@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 
-version: 3.8.29+73
+version: 3.8.30+74
 
 environment:
   sdk: ^3.14.4
@@ -36,7 +36,11 @@ dependencies:
     git:
       url: https://github.com/j-fbriere/better_player_plus
       ref: master
+  clock: ^1.1.2
+  collection: any
+  crypto: any
   cryptography: ^2.7.0
+  cupertino_ui: any
   dart_twitter_api: ^0.6.0
   device_info_plus: ^13.0.0
   # device_preview: ^1.1.0 # incompatible with Flutter 3.22.x+
@@ -74,6 +78,7 @@ dependencies:
       url: https://github.com/j-fbriere/flutter_windowmanager_plus
       ref: main
   hex: ^0.2.0
+  html: any
   html_unescape: ^2.0.0
   http: ^1.5.0
   infinite_scroll_pagination: ^6.0.0+1
@@ -116,6 +121,7 @@ dependencies:
   socks5_proxy: ^2.1.1
   sqflite: ^2.3.2
   sqflite_common: ^2.5.3
+  sqflite_common_ffi: any
   sqflite_migration_plan: ^1.0.0
   synchronized: ^3.1.0+1
   system_theme: ^3.3.0
@@ -137,11 +143,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  crypto: any
-  html: any
-  cupertino_ui: any
-  sqflite_common_ffi: any
-  collection: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

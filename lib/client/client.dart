@@ -848,9 +848,9 @@ class Twitter {
       return SearchStatus(items: []);
     }
 
-    List<UserWithExtra> users = addEntries.where((entry) => entry['entryId']?.startsWith('user-')).where((entry) => entry['content']?['itemContent']?['user_results']?['result']?['legacy'] != null).map((entry) {
+    List<UserWithExtra> users = addEntries.where((entry) => entry['entryId']?.startsWith('user-')).where((entry) => entry['content']?['itemContent']?['user_results']?['result'] != null).map((entry) {
       var res = entry['content']['itemContent']['user_results']['result'];
-      return UserWithExtra.fromJson({...res['legacy'], 'id_str': res['rest_id'], 'ext_is_blue_verified': res['is_blue_verified']});
+      return UserWithExtra.fromJson({...(res['legacy'] ?? {}), ...(res['core'] ?? {}), 'id_str': res['rest_id'], 'ext_is_blue_verified': res['is_blue_verified']});
     }).toList();
 
     String? cursorBottom = addEntries.firstWhereOrNull((entry) => entry['entryId']?.startsWith('cursor-bottom-'))?['content']?['value'];
@@ -1542,7 +1542,7 @@ class TweetWithCard extends Tweet {
     //if (resCore?['core'] != null) print('*** TweetWithCard.fromGraphqlJson resCore[core].keys=[${resCore['core'].keys?.join(',')}]'); // TODO remove
     // Note 1: user.s name screen_name and created_at may be located in resCore['core']
     // Note 2: user.s image url may be located in resCore['avatar']['image_url']
-    var user = UserWithExtra.fromJson({...resCore['legacy'] ?? {}, ...(resCore['core'] ?? {}), 'id_str': resCore['rest_id'] ?? resCore['id'], 'ext_is_blue_verified': resCore['is_blue_verified'], 'avatar_image_url': resCore['avatar']?['image_url']});
+    var user = UserWithExtra.fromJson({...(resCore['legacy'] ?? {}), ...(resCore['core'] ?? {}), 'id_str': resCore['rest_id'] ?? resCore['id'], 'ext_is_blue_verified': resCore['is_blue_verified'], 'avatar_image_url': resCore['avatar']?['image_url']});
 
     String? noteText;
     Entities? noteEntities;
